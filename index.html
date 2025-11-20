@@ -6,24 +6,58 @@
     <title>Danh Bạ Cứu Trợ Khẩn Cấp</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
+        /* CSS cho dòng chữ chạy (Marquee) */
+        .marquee-container {
+            background-color: #dc3545; /* Màu đỏ cảnh báo */
+            color: white;
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+            padding: 8px 0;
+            font-weight: bold;
+        }
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 25s linear infinite;
+            padding-left: 100%; /* Bắt đầu từ ngoài màn hình */
+        }
+        @keyframes marquee {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-100%, 0); }
+        }
+
+        /* Các style cũ */
         .phone-card { border-left: 5px solid #dc3545; margin-bottom: 10px; transition: 0.2s; }
         .phone-card:active { transform: scale(0.98); }
         .btn-call { width: 100%; font-weight: bold; font-size: 1.1rem; }
         .loading { text-align: center; color: #666; font-style: italic; }
-        /* Nút gọi nổi bật */
         a { text-decoration: none; }
+        
+        /* Footer Style */
+        footer { background: #f8f9fa; border-top: 1px solid #dee2e6; font-size: 0.9rem; }
+        .disclaimer-list li { margin-bottom: 8px; }
     </style>
 </head>
 <body>
 
+<div class="marquee-container sticky-top" style="z-index: 1030;">
+    <div class="marquee-content">
+        ⚠️ CÁC DẤU HIỆU CẦU CỨU: 
+        👕 Treo quần/áo lên điểm cao nhất &nbsp;&nbsp;|&nbsp;&nbsp; 
+        ✨ Treo gương/vật phản chiếu ánh sáng &nbsp;&nbsp;|&nbsp;&nbsp; 
+        🔔 Gõ nồi/xoong/chảo liên tục &nbsp;&nbsp;|&nbsp;&nbsp; 
+        🚫 CẨN THẬN CÁC HÀNH VI LỪA ĐẢO TRỤC LỢI!
+    </div>
+</div>
+
 <div class="container py-3">
-    <div class="text-center mb-4">
+    <div class="text-center mb-4 mt-3">
         <h2 class="text-danger fw-bold">🆘 DANH BẠ CỨU TRỢ</h2>
         <p class="text-muted small">Dữ liệu được cập nhật liên tục từ cộng đồng</p>
     </div>
     
-    <div class="mb-3 sticky-top" style="top: 10px; z-index: 100;">
-        <input type="text" id="searchInput" class="form-control form-control-lg shadow" placeholder="🔍 Nhập Tên hoặc Khu vực (vd: Nha Trang)...">
+    <div class="mb-3">
+        <input type="text" id="searchInput" class="form-control form-control-lg shadow" placeholder="🔍 Nhập TÊN hoặc KHU VỰC (ví dụ: Tuy Hòa, Ea Wy)...">
     </div>
 
     <div id="loadingMsg" class="loading">⏳ Đang tải dữ liệu mới nhất...</div>
@@ -31,28 +65,93 @@
     <div id="resultArea"></div>
 </div>
 
+<footer class="py-4 mt-5">
+    <div class="container text-center">
+        <p class="fw-bold text-danger">THÔNG TIN QUAN TRỌNG</p>
+        <p class="small text-muted">Đây là trang tổng hợp danh bạ từ cộng đồng. Chúng tôi KHÔNG PHẢI là đơn vị cứu hộ trực tiếp.</p>
+        <button type="button" class="btn btn-outline-dark btn-sm" data-bs-toggle="modal" data-bs-target="#disclaimerModal">
+            📜 Xem chi tiết Miễn trừ trách nhiệm & Cảnh báo
+        </button>
+        <p class="mt-3 small text-muted">Cập nhật: 20/11/2025</p>
+    </div>
+</footer>
+
+<div class="modal fade" id="disclaimerModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-warning bg-opacity-25">
+        <h5 class="modal-title fw-bold text-danger">⚠️ DISCLAIMER - THÔNG TIN QUAN TRỌNG</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+    <div class="modal-body">
+        <div class="alert alert-danger">
+            <strong>CẢNH BÁO QUAN TRỌNG:</strong><br>
+            Đây là trang tổng hợp danh bạ từ cộng đồng. <br>
+            <strong>Chúng tôi KHÔNG PHẢI là đơn vị cứu hộ trực tiếp.</strong>
+        </div>
+
+        <h6>1. Mục đích của trang web</h6>
+        <ul>
+            <li>Tổng hợp nhanh các số điện thoại khẩn cấp: Công an, Chính quyền, Đội cứu hộ, và các Đoàn thiện nguyện.</li>
+            <li>Giúp người dân vùng lũ nhanh chóng tìm được đầu mối liên lạc gần nhất để cầu cứu hoặc xin nhu yếu phẩm.</li>
+            <li>Giảm tải cho các đường dây nóng chính thống bằng cách cung cấp thêm các kênh hỗ trợ dân sự.</li>
+        </ul>
+
+        <h6>2. Về nguồn dữ liệu</h6>
+        <p>Dữ liệu số điện thoại trên trang web được <strong>tổng hợp từ nhiều nguồn công khai</strong> (Facebook, Zalo, báo chí) và do cộng đồng đóng góp. Mặc dù ban quản trị nỗ lực lọc thông tin, nhưng <strong>KHÔNG THỂ ĐẢM BẢO CHÍNH XÁC 100%</strong> tại mọi thời điểm.</p>
+
+        <h6>3. Miễn trừ trách nhiệm</h6>
+        <p>Ban quản trị trang web <strong>KHÔNG</strong> chịu trách nhiệm về:</p>
+        <ul class="disclaimer-list">
+            <li>Việc các số điện thoại không liên lạc được (do tắt máy, quá tải, hết pin).</li>
+            <li>Thái độ, hành vi hoặc cam kết của chủ số điện thoại đối với người gọi.</li>
+            <li>Bất kỳ thỏa thuận tài chính, giao dịch nào giữa người dân và chủ số điện thoại.</li>
+        </ul>
+
+        <h6>4. Hướng dẫn an toàn cho bà con (QUAN TRỌNG)</h6>
+        <div class="alert alert-warning">
+            <strong>KHI GỌI ĐIỆN NHỜ CỨU TRỢ, BÀ CON CẦN LƯU Ý:</strong>
+            <ul>
+                <li>👮 <strong>Ưu tiên số Chính quyền:</strong> Hãy gọi Công an xã/huyện hoặc 114.</li>
+                <li>💰 <strong>Cảnh giác lừa đảo tiền bạc:</strong> 
+                    Tuyệt đối <strong>KHÔNG CHUYỂN TIỀN TRƯỚC</strong> cho bất kỳ ai yêu cầu "nạp thẻ", "đặt cọc cano", "phí ứng trước xăng dầu" để được cứu. Đội cứu hộ thiện nguyện chân chính thường hỗ trợ 0 đồng.
+                </li>
+                <li>📍 <strong>Cung cấp tin chính xác:</strong> Nói rõ địa chỉ, số lượng người, mức nước, và tình trạng nguy hiểm để đội cứu hộ lượng sức.</li>
+            </ul>
+        </div>
+        
+        <hr>
+        <p class="text-center fw-bold text-primary">Mong bà con bình tĩnh, kiên nhẫn và gọi nhiều số khác nhau nếu máy bận!</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đã hiểu & Đóng</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 
 <script>
     // ============================================================
-    // CẤU HÌNH: Dán link App Script (đuôi /exec) vào đây
+    // CẤU HÌNH LINK CỦA BẠN Ở ĐÂY
     // ============================================================
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx0UDTmEB7giB98DnHVKIwlZZ_765aPyBojdNRA7Qc7d1Tao6iBNxDmI7lc3MaUsM39/exec"; 
-    // Ví dụ: https://script.google.com/macros/s/AKfycbx.../exec
+    const API_URL = "https://script.google.com/macros/s/AKfycbx0UDTmEB7giB98DnHVKIwlZZ_765aPyBojdNRA7Qc7d1Tao6iBNxDmI7lc3MaUsM39/exec"; 
+    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSI33fO7X7FAVDbguzKoQNKiyyD9VskWYSfJlL2SRMn7VOODMjrTBv7vt6aBXhSIFJSBTpOzL117f7u/pub?gid=0&single=true&output=csv";     
+    // ============================================================
 
-    const REFRESH_INTERVAL = 30000; // 30 giây cập nhật 1 lần
-
+    const REFRESH_INTERVAL = 60000; 
     let contacts = []; 
     const resultArea = document.getElementById('resultArea');
     const searchInput = document.getElementById('searchInput');
     const loadingMsg = document.getElementById('loadingMsg');
     let isFirstLoad = true;
 
-    // --- 1. HÀM XỬ LÝ TIẾNG VIỆT ---
+    // --- Hàm xử lý tiếng Việt ---
     function removeVietnameseTones(str) {
         if (!str) return "";
-        str = str.toString(); // Đảm bảo là chuỗi
-        str = str.replace(/à|á|ạ|ả|ã|â|ầ|ấ|ậ|ẩ|ẫ|ă|ằ|ắ|ặ|ẳ|ẵ/g,"a"); 
+        str = str.toString().replace(/à|á|ạ|ả|ã|â|ầ|ấ|ậ|ẩ|ẫ|ă|ằ|ắ|ặ|ẳ|ẵ/g,"a"); 
         str = str.replace(/è|é|ẹ|ẻ|ẽ|ê|ề|ế|ệ|ể|ễ/g,"e"); 
         str = str.replace(/ì|í|ị|ỉ|ĩ/g,"i"); 
         str = str.replace(/ò|ó|ọ|ỏ|õ|ô|ồ|ố|ộ|ổ|ỗ|ơ|ờ|ớ|ợ|ở|ỡ/g,"o"); 
@@ -67,79 +166,78 @@
         str = str.replace(/Ỳ|Ý|Ỵ|Ỷ|Ỹ/g, "Y");
         str = str.replace(/Đ/g, "D");
         str = str.replace(/\s+/g, ' ');
-        str = str.trim(); 
-        return str.toLowerCase();
+        return str.trim().toLowerCase();
     }
 
-    // --- 2. TẢI DỮ LIỆU TỪ APP SCRIPT (REAL-TIME) ---
-    function loadData() {
-        console.log("Đang cập nhật dữ liệu...");
-        
-        fetch(SCRIPT_URL)
-            .then(response => response.json())
-            .then(data => {
-                // Dữ liệu trả về là JSON chuẩn, không cần filter dòng trống vì App Script đã làm rồi
-                contacts = data;
-                
-                if (isFirstLoad) {
-                    loadingMsg.style.display = 'none';
-                    isFirstLoad = false;
-                }
+    // --- Chiến thuật tải Hybrid (Apps Script + CSV) ---
+    async function loadData() {
+        // console.log("🔄 Đang tải dữ liệu...");
+        try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 5000);
+            const response = await fetch(API_URL, { signal: controller.signal });
+            clearTimeout(timeoutId);
 
-                // Giữ nguyên kết quả tìm kiếm
-                const currentKeyword = searchInput.value;
-                if (currentKeyword) {
-                    triggerSearch(currentKeyword);
-                } else {
-                    renderList(contacts);
+            if (!response.ok) throw new Error("Apps Script Fail");
+            const data = await response.json();
+            handleSuccess(data);
+        } catch (err) {
+            // console.warn("Chuyển sang CSV dự phòng...");
+            loadFromCSV(); 
+        }
+    }
+
+    function loadFromCSV() {
+        const safeUrl = CSV_URL + "&t=" + Date.now();
+        if (typeof Papa !== "undefined") {
+             Papa.parse(safeUrl, {
+                download: true, header: true, skipEmptyLines: true,
+                complete: function(results) {
+                    const cleanData = results.data.filter(r => r.SDT);
+                    handleSuccess(cleanData);
                 }
-                console.log("Đã cập nhật xong: " + contacts.length + " số.");
-            })
-            .catch(err => {
-                console.error("Lỗi:", err);
-                // Nếu lỗi mạng thì thôi, chờ lần sau update, không báo lỗi lên màn hình gây hoang mang
             });
+        }
     }
 
-    // --- 3. TÌM KIẾM ---
+    function handleSuccess(data) {
+        contacts = data;
+        if (isFirstLoad) {
+            loadingMsg.style.display = 'none';
+            isFirstLoad = false;
+        }
+        const currentKeyword = searchInput.value;
+        if (currentKeyword) triggerSearch(currentKeyword);
+        else renderList(contacts);
+    }
+
     function triggerSearch(keyword) {
         const cleanKeyword = removeVietnameseTones(keyword);
         const filtered = contacts.filter(item => {
-            const fullData = `
-                ${item.Ten} 
-                ${item.KhuVuc} 
-                ${item.GhiChu} 
-                ${item.SDT}
-            `;
+            const fullData = `${item.Ten} ${item.KhuVuc} ${item.GhiChu} ${item.SDT}`;
             return removeVietnameseTones(fullData).includes(cleanKeyword);
         });
         renderList(filtered);
     }
 
-    // --- 4. HIỂN THỊ ---
     function renderList(data) {
         resultArea.innerHTML = ""; 
         if(data.length === 0) {
             resultArea.innerHTML = "<p class='text-center text-muted mt-3'>Không tìm thấy kết quả.</p>";
             return;
         }
-
         data.forEach(item => {
-            // Lưu ý: Tên biến phải khớp chính xác với Tiêu đề cột trong Sheet (phân biệt hoa thường)
-            const name = item.Ten || "Hỗ trợ"; 
+            const name = item.Ten || "Hỗ trợ";
             const region = item.KhuVuc || "";
             const phone = item.SDT || "";
             const note = item.GhiChu || "";
-
             const card = `
                 <div class="card phone-card shadow-sm">
                     <div class="card-body">
                         <h5 class="card-title fw-bold text-primary">${name}</h5>
                         <p class="mb-1">📍 <strong>Khu vực:</strong> ${region}</p>
                         ${note ? `<p class="mb-2 small text-muted">ℹ️ ${note}</p>` : ''}
-                        <a href="tel:${phone}" class="btn btn-success btn-call mt-1">
-                            📞 Gọi: ${phone}
-                        </a>
+                        <a href="tel:${phone}" class="btn btn-success btn-call mt-1">📞 Gọi: ${phone}</a>
                     </div>
                 </div>
             `;
@@ -148,10 +246,8 @@
     }
 
     searchInput.addEventListener('input', (e) => triggerSearch(e.target.value));
-
     loadData();
-    setInterval(loadData, REFRESH_INTERVAL); 
-
+    setInterval(loadData, REFRESH_INTERVAL);
 </script>
 
 </body>
