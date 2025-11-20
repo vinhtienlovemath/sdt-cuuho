@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh Bạ Cứu Trợ Khẩn Cấp</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .phone-card { border-left: 5px solid #dc3545; margin-bottom: 10px; transition: 0.2s; }
+        .phone-card:active { transform: scale(0.98); }
+        .btn-call { width: 100%; font-weight: bold; font-size: 1.1rem; }
+        .loading { text-align: center; color: #666; font-style: italic; }
+        /* Nút gọi nổi bật */
+        a { text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<div class="container py-3">
+    <div class="text-center mb-4">
+        <h2 class="text-danger fw-bold">🆘 DANH BẠ CỨU TRỢ</h2>
+        <p class="text-muted small">Dữ liệu được cập nhật liên tục từ cộng đồng</p>
+    </div>
+    
+    <div class="mb-3 sticky-top" style="top: 10px; z-index: 100;">
+        <input type="text" id="searchInput" class="form-control form-control-lg shadow" placeholder="🔍 Nhập Tên hoặc Khu vực (vd: Nha Trang)...">
+    </div>
+
+    <div id="loadingMsg" class="loading">⏳ Đang tải dữ liệu mới nhất...</div>
+
+    <div id="resultArea"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+<script>
+    // ============================================================
+    // CẤU HÌNH: Dán link App Script (đuôi /exec) vào đây
+    // ============================================================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx0UDTmEB7giB98DnHVKIwlZZ_765aPyBojdNRA7Qc7d1Tao6iBNxDmI7lc3MaUsM39/exec"; 
+    // Ví dụ: https://script.google.com/macros/s/AKfycbx.../exec
+
+    const REFRESH_INTERVAL = 30000; // 30 giây cập nhật 1 lần
+
+    let contacts = []; 
+    const resultArea = document.getElementById('resultArea');
+    const searchInput = document.getElementById('searchInput');
+    const loadingMsg = document.getElementById('loadingMsg');
+    let isFirstLoad = true;
+
+    // --- 1. HÀM XỬ LÝ TIẾNG VIỆT ---
+    function removeVietnameseTones(str) {
+        if (!str) return "";
+        str = str.toString(); // Đảm bảo là chuỗi
+        str = str.replace(/à|á|ạ|ả|ã|â|ầ|ấ|ậ|ẩ|ẫ|ă|ằ|ắ|ặ|ẳ|ẵ/g,"a"); 
+        str = str.replace(/è|é|ẹ|ẻ|ẽ|ê|ề|ế|ệ|ể|ễ/g,"e"); 
+        str = str.replace(/ì|í|ị|ỉ|ĩ/g,"i"); 
+        str = str.replace(/ò|ó|ọ|ỏ|õ|ô|ồ|ố|ộ|ổ|ỗ|ơ|ờ|ớ|ợ|ở|ỡ/g,"o"); 
+        str = str.replace(/ù|ú|ụ|ủ|ũ|ư|ừ|ứ|ự|ử|ữ/g,"u"); 
+        str = str.replace(/ỳ|ý|ỵ|ỷ|ỹ/g,"y"); 
+        str = str.replace(/đ/g,"d");
+        str = str.replace(/À|Á|Ạ|Ả|Ã|Â|Ầ|Ấ|Ậ|Ẩ|Ẫ|Ă|Ằ|Ắ|Ặ|Ẳ|Ẵ/g, "A");
+        str = str.replace(/È|É|Ẹ|Ẻ|Ẽ|Ê|Ề|Ế|Ệ|Ể|Ễ/g, "E");
+        str = str.replace(/Ì|Í|Ị|Ỉ|Ĩ/g, "I");
+        str = str.replace(/Ò|Ó|Ọ|Ỏ|Õ|Ô|Ồ|Ố|Ộ|Ổ|Ỗ|Ơ|Ờ|Ớ|Ợ|Ở|Ỡ/g, "O");
+        str = str.replace(/Ù|Ú|Ụ|Ủ|Ũ|Ư|Ừ|Ứ|Ự|Ử|Ữ/g, "U");
+        str = str.replace(/Ỳ|Ý|Ỵ|Ỷ|Ỹ/g, "Y");
+        str = str.replace(/Đ/g, "D");
+        str = str.replace(/\s+/g, ' ');
+        str = str.trim(); 
+        return str.toLowerCase();
+    }
+
+    // --- 2. TẢI DỮ LIỆU TỪ APP SCRIPT (REAL-TIME) ---
+    function loadData() {
+        console.log("Đang cập nhật dữ liệu...");
+        
+        fetch(SCRIPT_URL)
+            .then(response => response.json())
+            .then(data => {
+                // Dữ liệu trả về là JSON chuẩn, không cần filter dòng trống vì App Script đã làm rồi
+                contacts = data;
+                
+                if (isFirstLoad) {
+                    loadingMsg.style.display = 'none';
+                    isFirstLoad = false;
+                }
+
+                // Giữ nguyên kết quả tìm kiếm
+                const currentKeyword = searchInput.value;
+                if (currentKeyword) {
+                    triggerSearch(currentKeyword);
+                } else {
+                    renderList(contacts);
+                }
+                console.log("Đã cập nhật xong: " + contacts.length + " số.");
+            })
+            .catch(err => {
+                console.error("Lỗi:", err);
+                // Nếu lỗi mạng thì thôi, chờ lần sau update, không báo lỗi lên màn hình gây hoang mang
+            });
+    }
+
+    // --- 3. TÌM KIẾM ---
+    function triggerSearch(keyword) {
+        const cleanKeyword = removeVietnameseTones(keyword);
+        const filtered = contacts.filter(item => {
+            const fullData = `
+                ${item.Ten} 
+                ${item.KhuVuc} 
+                ${item.GhiChu} 
+                ${item.SDT}
+            `;
+            return removeVietnameseTones(fullData).includes(cleanKeyword);
+        });
+        renderList(filtered);
+    }
+
+    // --- 4. HIỂN THỊ ---
+    function renderList(data) {
+        resultArea.innerHTML = ""; 
+        if(data.length === 0) {
+            resultArea.innerHTML = "<p class='text-center text-muted mt-3'>Không tìm thấy kết quả.</p>";
+            return;
+        }
+
+        data.forEach(item => {
+            // Lưu ý: Tên biến phải khớp chính xác với Tiêu đề cột trong Sheet (phân biệt hoa thường)
+            const name = item.Ten || "Hỗ trợ"; 
+            const region = item.KhuVuc || "";
+            const phone = item.SDT || "";
+            const note = item.GhiChu || "";
+
+            const card = `
+                <div class="card phone-card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold text-primary">${name}</h5>
+                        <p class="mb-1">📍 <strong>Khu vực:</strong> ${region}</p>
+                        ${note ? `<p class="mb-2 small text-muted">ℹ️ ${note}</p>` : ''}
+                        <a href="tel:${phone}" class="btn btn-success btn-call mt-1">
+                            📞 Gọi: ${phone}
+                        </a>
+                    </div>
+                </div>
+            `;
+            resultArea.innerHTML += card;
+        });
+    }
+
+    searchInput.addEventListener('input', (e) => triggerSearch(e.target.value));
+
+    loadData();
+    setInterval(loadData, REFRESH_INTERVAL); 
+
+</script>
+
+</body>
+</html>
